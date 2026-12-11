@@ -7,46 +7,47 @@ import "server-only";
 import { categories as baseCategories, demoProducts } from "@/data/demo-products";
 import type { Category, CategorySlug, Product } from "@/data/types";
 import type { CurrencyCode } from "@/config/markets";
-import { loadLocalSamples } from "./local-samples";
 import { priceFor } from "./pricing";
 import { isPurchasableProduct } from "./product-utils";
 
-const localSamples = loadLocalSamples();
-const categories: Category[] = [...baseCategories, ...localSamples.categories];
-const products: Product[] = [...demoProducts, ...localSamples.products];
+const categories: Category[] = [...baseCategories];
+const products: Product[] = [...demoProducts];
 
+/** Categories that currently contain at least one published (non-localOnly) product. */
 export function getCategories(): Category[] {
-  return categories;
+  const used = new Set(products.filter((p) => !p.localOnly).map((p) => p.category));
+  return categories.filter((c) => used.has(c.slug));
 }
 
 export function getCategory(slug: string): Category | undefined {
-  return categories.find((c) => c.slug === slug);
+  return getCategories().find((c) => c.slug === slug);
 }
 
 export function getAllProducts(): Product[] {
-  return products;
+  return products.filter((p) => !p.localOnly);
 }
 
 export function getProductBySlug(slug: string): Product | undefined {
-  return products.find((p) => p.slug === slug);
+  return getAllProducts().find((p) => p.slug === slug);
 }
 
 export function getProductsByIds(ids: string[]): Product[] {
   const set = new Set(ids);
-  return products.filter((p) => set.has(p.id));
+  return getAllProducts().filter((p) => set.has(p.id));
 }
 
 export function getFeaturedProducts(limit = 8): Product[] {
-  return products.filter((p) => p.featured).slice(0, limit);
+  return getAllProducts().filter((p) => p.featured).slice(0, limit);
 }
 
 export function getNewProducts(limit = 4): Product[] {
-  return products.filter((p) => p.isNew).slice(0, limit);
+  return getAllProducts().filter((p) => p.isNew).slice(0, limit);
 }
 
 export function getRelatedProducts(product: Product, limit = 4): Product[] {
-  const same = products.filter((p) => p.category === product.category && p.id !== product.id);
-  const others = products.filter((p) => p.category !== product.category && p.id !== product.id);
+  const all = getAllProducts();
+  const same = all.filter((p) => p.category === product.category && p.id !== product.id);
+  const others = all.filter((p) => p.category !== product.category && p.id !== product.id);
   return [...same, ...others].slice(0, limit);
 }
 
@@ -56,7 +57,7 @@ export function isPurchasable(p: Product): boolean {
 
 export const sortOptions = [
   { value: "featured", label: "Featured" },
-  { value: "newest", label: "New in" },
+  { value: "newest", label: "Newest" },
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
   { value: "name", label: "Name A–Z" },
@@ -67,7 +68,12 @@ export type SortValue = (typeof sortOptions)[number]["value"];
 export interface ProductQuery {
   category?: CategorySlug;
   q?: string;
-  materials?: string[];
+  franchises?: string[];
+  conditions?: string[];
+  manufacturers?: string[];
+  gradingCompanies?: string[];
+  grades?: string[];
+  rarity?: string[];
   inStockOnly?: boolean;
   /** Minor units in `currency`. */
   minPrice?: number;
@@ -80,29 +86,53 @@ function normalise(s: string) {
   return s
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+    .replace(/[\u0300-\u036f]/g, "");
 }
 
 export function searchScore(p: Product, q: string): number {
   const terms = normalise(q).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return 0;
   const name = normalise(p.name);
-  const hay = normalise([p.name, p.summary, p.material, p.colour, p.category, ...p.description].join(" "));
+  const hay = normalise(
+    [p.name, p.summary, p.franchise, p.manufacturer, p.material, p.colour, p.category, p.brand, ...p.description]
+      .filter(Boolean)
+      .join(" "),
+  );
   let score = 0;
   for (const t of terms) {
     if (name.includes(t)) score += 3;
     else if (hay.includes(t)) score += 1;
-    else return 0; // every term must match somewhere
+    else return 0;
   }
   return score;
 }
 
 export function queryProducts(query: ProductQuery): Product[] {
-  let list = products.slice();
+  let list = getAllProducts().slice();
   if (query.category) list = list.filter((p) => p.category === query.category);
-  if (query.materials?.length) {
-    const m = new Set(query.materials.map((x) => x.toLowerCase()));
-    list = list.filter((p) => m.has(p.material.toLowerCase()));
+  if (query.franchises?.length) {
+    const set = new Set(query.franchises.map((x) => x.toLowerCase()));
+    list = list.filter((p) => set.has(p.franchise.toLowerCase()));
+  }
+  if (query.conditions?.length) {
+    const set = new Set(query.conditions.map((x) => x.toLowerCase()));
+    list = list.filter((p) => set.has(p.condition.toLowerCase()));
+  }
+  if (query.manufacturers?.length) {
+    const set = new Set(query.manufacturers.map((x) => x.toLowerCase()));
+    list = list.filter((p) => p.manufacturer && set.has(p.manufacturer.toLowerCase()));
+  }
+  if (query.gradingCompanies?.length) {
+    const set = new Set(query.gradingCompanies.map((x) => x.toLowerCase()));
+    list = list.filter((p) => p.grading?.company && set.has(p.grading.company.toLowerCase()));
+  }
+  if (query.grades?.length) {
+    const set = new Set(query.grades.map((x) => x.toLowerCase()));
+    list = list.filter((p) => p.grading?.grade && set.has(p.grading.grade.toLowerCase()));
+  }
+  if (query.rarity?.length) {
+    const set = new Set(query.rarity.map((x) => x.toLowerCase()));
+    list = list.filter((p) => p.edition?.rarity && set.has(p.edition.rarity.toLowerCase()));
   }
   if (query.inStockOnly) list = list.filter(isPurchasable);
   const price = (p: Product) => priceFor(p, query.currency).amount;
@@ -132,12 +162,26 @@ export function queryProducts(query: ProductQuery): Product[] {
       if (scores) list.sort((a, b) => scores!.get(b.id)! - scores!.get(a.id)!);
       else list.sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
   }
-  // Out-of-stock items always sink to the end.
   list.sort((a, b) => Number(!isPurchasable(a)) - Number(!isPurchasable(b)));
   return list;
 }
 
+export function getFranchises(category?: CategorySlug): string[] {
+  const src = category ? getAllProducts().filter((p) => p.category === category) : getAllProducts();
+  return [...new Set(src.map((p) => p.franchise).filter(Boolean))].sort();
+}
+
+export function getManufacturers(category?: CategorySlug): string[] {
+  const src = category ? getAllProducts().filter((p) => p.category === category) : getAllProducts();
+  return [...new Set(src.map((p) => p.manufacturer).filter(Boolean) as string[])].sort();
+}
+
+export function getConditions(category?: CategorySlug): string[] {
+  const src = category ? getAllProducts().filter((p) => p.category === category) : getAllProducts();
+  return [...new Set(src.map((p) => p.condition).filter(Boolean))].sort();
+}
+
+/** @deprecated Use getFranchises — kept for temporary shop filter compatibility. */
 export function getMaterials(category?: CategorySlug): string[] {
-  const src = category ? products.filter((p) => p.category === category) : products;
-  return [...new Set(src.map((p) => p.material).filter(Boolean))].sort();
+  return getFranchises(category);
 }

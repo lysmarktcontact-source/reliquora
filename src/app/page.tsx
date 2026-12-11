@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Leaf, Package, RotateCcw } from "lucide-react";
+import { ArrowRight, BadgeCheck, Lock, Package, ShieldCheck } from "lucide-react";
 import { DESTINATIONS, RETURN_WINDOW_DAYS } from "@/config/markets";
 import { siteConfig } from "@/config/site";
 import { brandImages } from "@/data/images";
 import { ProductCard, ProductGrid } from "@/components/product/product-card";
+import { NewsletterForm } from "@/components/content/newsletter-form";
 import { getCategories, getFeaturedProducts, getNewProducts } from "@/lib/catalog";
 import { getMarket } from "@/lib/market";
 import { formatMoney, shippingFor } from "@/lib/pricing";
@@ -18,51 +19,63 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="container-page grid items-center gap-10 pb-16 pt-8 md:grid-cols-12 md:gap-8 md:pb-24 md:pt-12">
-        <div className="md:col-span-6 lg:col-span-5 lg:pr-6">
-          <p className="eyebrow animate-fade-up">Homeware for slow living</p>
-          <h1 className="mt-5 animate-fade-up text-[2.6rem] leading-[1.04] [animation-delay:80ms] sm:text-6xl lg:text-[4.6rem]">
-            Quiet objects for <em className="font-light italic text-sea-700">coastal</em> living
+      <section className="relative min-h-[78vh] overflow-hidden bg-charcoal-900 text-ivory-50">
+        <Image
+          src={brandImages.hero.src}
+          alt={brandImages.hero.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover opacity-70"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-charcoal-900/90 via-charcoal-900/55 to-charcoal-900/25" />
+        <div className="container-page relative flex min-h-[78vh] flex-col justify-end pb-16 pt-28 md:pb-24 md:pt-32">
+          <p className="eyebrow animate-fade-up !text-gold-400">Premium collectibles · Europe</p>
+          <h1 className="mt-5 max-w-3xl animate-fade-up font-display text-[2.8rem] leading-[1.02] [animation-delay:80ms] sm:text-6xl lg:text-[5rem]">
+            {siteConfig.name}
           </h1>
-          <p className="mt-6 max-w-md animate-fade-up text-[1.05rem] leading-relaxed text-stone-600 [animation-delay:160ms]">
-            Speckled stoneware, washed linen, candles and glass — honest materials, calm colours and pieces made to be used every day.
+          <p className="mt-5 max-w-xl animate-fade-up text-lg leading-relaxed text-ivory-200 [animation-delay:160ms]">
+            Rare anime statues, limited editions, and graded Pokémon cards — authenticated, insured, and prepared for European collectors.
           </p>
           <div className="mt-9 flex animate-fade-up flex-wrap gap-3 [animation-delay:240ms]">
-            <Link href="/shop" className="btn btn-primary">
-              Shop the collection <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <Link href="/shop" className="btn btn-gold">
+              Explore the collection <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link href="/about" className="btn btn-secondary">Our story</Link>
+            <Link href="/about" className="btn border border-ivory-200/40 text-ivory-50 hover:bg-ivory-50 hover:text-charcoal-900">
+              Our standards
+            </Link>
           </div>
-        </div>
-        <div className="relative md:col-span-6 lg:col-span-7">
-          <div className="relative aspect-[4/5] animate-fade-in overflow-hidden rounded-sm bg-sand-100 md:aspect-[5/6] lg:aspect-[11/10]">
-            <Image src={brandImages.hero.src} alt={brandImages.hero.alt} fill priority sizes="(min-width: 768px) 55vw, 100vw" className="object-cover object-[50%_85%]" />
-          </div>
-          <div className="absolute -bottom-6 left-4 hidden max-w-[15rem] rounded-sm bg-sand-50 p-5 shadow-[0_20px_50px_-20px_rgb(26_33_31/0.35)] md:block lg:-left-10">
-            <p className="eyebrow">Shipping to</p>
-            <p className="mt-1.5 font-display text-2xl">{DESTINATIONS}</p>
-            <p className="mt-1 text-xs leading-relaxed text-stone-500">Prices shown in your local currency, taxes included where applicable.</p>
-          </div>
+          <p className="mt-8 text-xs tracking-wide text-ivory-300/80">
+            Shipping to {DESTINATIONS} · Prices in {market.currency}
+            {shipping.freeFrom ? ` · Free shipping from ${formatMoney(shipping.freeFrom, market.locale)}` : ""}
+          </p>
         </div>
       </section>
 
-      {/* Categories */}
-      <section aria-labelledby="cat-title" className="container-page py-12 md:py-16">
+      <section aria-labelledby="cat-title" className="container-page py-16 md:py-24">
         <div className="flex items-end justify-between gap-6">
-          <h2 id="cat-title" className="text-3xl md:text-4xl">Shop by room &amp; ritual</h2>
+          <div>
+            <p className="eyebrow">Categories</p>
+            <h2 id="cat-title" className="mt-3 text-3xl md:text-4xl">Shop by collection</h2>
+          </div>
           <Link href="/shop" className="link-underline hidden text-sm md:inline">View everything</Link>
         </div>
-        <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+        <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5 md:gap-5">
           {categories.map((c, i) => (
             <li key={c.slug}>
               <Link href={`/shop/${c.slug}`} className="group block">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-sand-100">
-                  <Image src={c.image.src} alt={c.image.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover transition duration-[1400ms] ease-[var(--ease-calm)] group-hover:scale-[1.04]" priority={i < 2} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink-900/45 via-transparent to-transparent" />
-                  <div className="absolute inset-x-4 bottom-4 flex items-center justify-between text-sand-50">
-                    <span className="font-display text-xl md:text-2xl">{c.name}</span>
-                    <ArrowRight className="h-4 w-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
+                <div className="relative aspect-[3/4] overflow-hidden bg-ivory-100">
+                  <Image
+                    src={c.image.src}
+                    alt={c.image.alt}
+                    fill
+                    sizes="(min-width: 1024px) 18vw, (min-width: 768px) 30vw, 50vw"
+                    className="object-cover transition duration-[1400ms] ease-[var(--ease-calm)] group-hover:scale-[1.04]"
+                    priority={i < 2}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/70 via-transparent to-transparent" />
+                  <div className="absolute inset-x-3 bottom-3 text-ivory-50">
+                    <span className="font-display text-lg leading-tight md:text-xl">{c.name}</span>
                   </div>
                 </div>
               </Link>
@@ -71,113 +84,143 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* Featured */}
-      <section aria-labelledby="featured-title" className="container-page py-12 md:py-16">
+      <div className="section-rule mx-auto max-w-5xl" aria-hidden="true" />
+
+      <section aria-labelledby="featured-title" className="container-page py-16 md:py-24">
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="eyebrow">The edit</p>
-            <h2 id="featured-title" className="mt-3 text-3xl md:text-4xl">Pieces we reach for every day</h2>
+            <p className="eyebrow">The vault</p>
+            <h2 id="featured-title" className="mt-3 text-3xl md:text-4xl">Featured high-ticket pieces</h2>
+            <p className="mt-3 max-w-xl text-stone-600">Selected for rarity, presentation, and collector demand — never priced arbitrarily.</p>
           </div>
           <Link href="/shop" className="link-underline hidden text-sm md:inline">Shop all</Link>
         </div>
         <div className="mt-10">
           <ProductGrid>
-            {featured.map((p) => <ProductCard key={p.id} product={p} market={market} />)}
+            {featured.map((p) => (
+              <ProductCard key={p.id} product={p} market={market} />
+            ))}
           </ProductGrid>
         </div>
       </section>
 
-      {/* Editorial */}
-      <section aria-labelledby="ethos-title" className="my-12 bg-sand-100 md:my-20">
-        <div className="container-page grid items-center gap-10 py-16 md:grid-cols-2 md:gap-16 md:py-24">
-          <div className="relative aspect-[10/7] overflow-hidden rounded-sm">
-            <Image src={brandImages.livingRoom.src} alt={brandImages.livingRoom.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-          </div>
+      <section aria-labelledby="auth-title" className="bg-charcoal-900 text-ivory-50">
+        <div className="container-page grid gap-12 py-16 md:grid-cols-2 md:gap-16 md:py-24">
           <div>
-            <p className="eyebrow">Our approach</p>
-            <h2 id="ethos-title" className="mt-4 text-3xl leading-tight md:text-[2.75rem]">Fewer, better things — chosen to live with for years.</h2>
-            <p className="mt-5 max-w-lg leading-relaxed text-stone-600">
-              We look for natural materials, honest construction and quiet design that won&apos;t date. Every piece should feel good in the hand and earn its place on the shelf.
+            <p className="eyebrow !text-gold-400">Trust</p>
+            <h2 id="auth-title" className="mt-4 text-3xl leading-tight md:text-[2.75rem]">
+              Authenticity before everything else
+            </h2>
+            <p className="mt-5 max-w-lg leading-relaxed text-ivory-200">
+              Reliquora only publishes products with defensible provenance. Grading, edition size, and licensing details appear only when verified — never invented for marketing.
             </p>
-            <ul className="mt-8 grid gap-5 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
-              {[
-                { icon: Leaf, title: "Natural materials", text: "Stoneware, linen, wool, brass, glass and seagrass." },
-                { icon: Package, title: `Shipped to ${DESTINATIONS}`, text: `Prices in ${market.currency} for ${market.name}.` },
-                { icon: RotateCcw, title: `${RETURN_WINDOW_DAYS}-day returns`, text: "Changed your mind? Send it back." },
-              ].map(({ icon: Icon, title, text }) => (
-                <li key={title}>
-                  <Icon className="h-5 w-5 text-sea-600" aria-hidden="true" />
-                  <p className="mt-3 text-sm font-medium">{title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-stone-500">{text}</p>
-                </li>
-              ))}
-            </ul>
           </div>
+          <ul className="grid gap-6 sm:grid-cols-2">
+            {[
+              { icon: BadgeCheck, title: "Verified details", text: "Certificates, grades and edition claims only when documented." },
+              { icon: ShieldCheck, title: "Condition clarity", text: "Sealed, graded, or new — stated plainly on every listing." },
+              { icon: Lock, title: "Secure checkout", text: "Prepared for Stripe with webhook-verified payments." },
+              { icon: Package, title: "Insured shipping", text: "High-ticket fulfilment with tracked, insured options where available." },
+            ].map(({ icon: Icon, title, text }) => (
+              <li key={title} className="border border-ivory-50/10 bg-charcoal-800/60 p-5">
+                <Icon className="h-5 w-5 text-gold-400" aria-hidden="true" />
+                <p className="mt-3 font-medium">{title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-ivory-300">{text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* New in */}
       {newIn.length > 0 && (
-        <section aria-labelledby="new-title" className="container-page py-12 md:py-16">
+        <section aria-labelledby="new-title" className="container-page py-16 md:py-24">
           <div className="flex items-end justify-between gap-6">
             <div>
-              <p className="eyebrow">Just arrived</p>
-              <h2 id="new-title" className="mt-3 text-3xl md:text-4xl">New in</h2>
+              <p className="eyebrow">Arrivals</p>
+              <h2 id="new-title" className="mt-3 text-3xl md:text-4xl">New to the vault</h2>
             </div>
-            <Link href="/shop?sort=newest" className="link-underline hidden text-sm md:inline">See all new</Link>
           </div>
           <div className="mt-10">
             <ProductGrid>
-              {newIn.map((p) => <ProductCard key={p.id} product={p} market={market} />)}
+              {newIn.map((p) => (
+                <ProductCard key={p.id} product={p} market={market} />
+              ))}
             </ProductGrid>
           </div>
         </section>
       )}
 
-      {/* Story banner */}
-      <section aria-labelledby="story-title" className="container-page py-12 md:py-16">
-        <div className="relative overflow-hidden rounded-sm bg-ink-900 text-sand-50">
-          <div className="grid md:grid-cols-2">
-            <div className="flex flex-col justify-center p-8 md:p-14 lg:p-20">
-              <p className="eyebrow !text-sand-300">The name</p>
-              <h2 id="story-title" className="mt-4 text-3xl leading-tight md:text-5xl">
-                <em className="italic">Alma</em>, the soul. <em className="italic">Vik</em>, the bay.
-              </h2>
-              <p className="mt-5 max-w-md leading-relaxed text-sand-300">
-                A bay is where the sea slows down — a quiet, sheltered calm we&apos;d like more of at home. That&apos;s the feeling behind everything we make.
-              </p>
-              <Link href="/about" className="btn btn-light mt-8 self-start">Read our story</Link>
-            </div>
-            <div className="relative min-h-[22rem]">
-              <Image src={brandImages.coast.src} alt={brandImages.coast.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-            </div>
+      <section aria-labelledby="story-title" className="container-page grid items-center gap-10 py-16 md:grid-cols-2 md:gap-16 md:py-24">
+        <div className="relative aspect-[4/3] overflow-hidden bg-ivory-100">
+          <Image src={brandImages.display.src} alt={brandImages.display.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+        </div>
+        <div>
+          <p className="eyebrow">Brand story</p>
+          <h2 id="story-title" className="mt-4 text-3xl leading-tight md:text-[2.75rem]">
+            A boutique built for serious collectors
+          </h2>
+          <p className="mt-5 max-w-lg leading-relaxed text-stone-600">
+            Reliquora — from <em>reliquary</em>, a place for precious things — is designed for European collectors who value authenticity, careful packing, and clear communication over volume discounting.
+          </p>
+          <ul className="mt-8 space-y-3 text-sm text-stone-600">
+            <li>· {RETURN_WINDOW_DAYS}-day returns policy framework (EU withdrawal rights apply)</li>
+            <li>· Currency display in EUR / GBP based on your country</li>
+            <li>· Demo catalogue clearly labelled until real inventory is connected</li>
+          </ul>
+          <Link href="/about" className="btn btn-primary mt-8">
+            Read our standards
+          </Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="faq-title" className="border-y border-sand-200 bg-ivory-100/70">
+        <div className="container-page max-w-3xl py-16 md:py-20">
+          <p className="eyebrow">FAQ</p>
+          <h2 id="faq-title" className="mt-3 text-3xl">Collector questions</h2>
+          <div className="mt-8 divide-y divide-sand-200 border-y border-sand-200">
+            {[
+              {
+                q: "Are these products real inventory?",
+                a: "The current catalogue is a clearly labelled demonstration set for design and integration testing. Real products will only publish after supplier verification.",
+              },
+              {
+                q: "Do you invent grades or edition numbers?",
+                a: "No. Grading company, grade, certification ID and edition details appear only when documented.",
+              },
+              {
+                q: "Which countries do you ship to?",
+                a: `Initially ${DESTINATIONS}. Country and currency can be changed from the header.`,
+              },
+              {
+                q: "Is checkout live?",
+                a: "Checkout activates only when Stripe keys and a database are configured. Demo mode never simulates a successful paid order in production.",
+              },
+            ].map((item) => (
+              <details key={item.q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-medium">
+                  {item.q}
+                  <span className="text-lg leading-none transition group-open:rotate-45" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-stone-600">{item.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Service strip */}
-      <section aria-label="Customer service" className="container-page pt-8">
-        <ul className="grid gap-6 border-t border-sand-200 pt-10 text-sm sm:grid-cols-3">
-          <li>
-            <p className="font-medium">Delivery to {market.name}</p>
-            <p className="mt-1 text-stone-500">
-              {shipping.freeFrom ? `Free over ${formatMoney(shipping.freeFrom, market.locale)}` : "Calculated at checkout"} · {shipping.deliveryDays[0]}–{shipping.deliveryDays[1]} business days.{" "}
-              <Link href="/shipping" className="underline underline-offset-2">Details</Link>
-            </p>
-          </li>
-          <li>
-            <p className="font-medium">{RETURN_WINDOW_DAYS}-day returns</p>
-            <p className="mt-1 text-stone-500">
-              Plus your statutory 14-day right of withdrawal in the EU. <Link href="/returns" className="underline underline-offset-2">How returns work</Link>
-            </p>
-          </li>
-          <li>
-            <p className="font-medium">Questions?</p>
-            <p className="mt-1 text-stone-500">
-              Write to <a href={`mailto:${siteConfig.contact.email}`} className="underline underline-offset-2">{siteConfig.contact.email}</a> — we reply {siteConfig.contact.responseTime}.
-            </p>
-          </li>
-        </ul>
+      <section aria-labelledby="news-title" className="container-page py-16 md:py-24">
+        <div className="mx-auto max-w-xl text-center">
+          <p className="eyebrow">Newsletter</p>
+          <h2 id="news-title" className="mt-3 text-3xl md:text-4xl">Collector notes</h2>
+          <p className="mt-4 text-stone-600">
+            Occasional drops, authenticity notes, and shipping updates. No spam. Unsubscribe any time.
+          </p>
+          <div className="mt-8">
+            <NewsletterForm />
+          </div>
+        </div>
       </section>
     </>
   );

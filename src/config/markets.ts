@@ -3,7 +3,7 @@
  *
  * Strategy: every product has a base price in EUR (minor units). Prices in other
  * currencies come from a *price book* — the EUR price converted with the fixed reference
- * rates below and then rounded to a market-appropriate price point (e.g. 319 kr, £24).
+ * rates below and then rounded to a market-appropriate price point.
  * Any product can override a currency explicitly (see `priceOverrides` on a product).
  *
  * Rates are deliberately fixed (not live) so that the price a customer sees, the price
@@ -80,8 +80,11 @@ const eu = (
   currency: CurrencyCode = "EUR",
 ): Country => ({ code, name, currency, locale, tax: "eu-vat-included", zone });
 
-/** Countries the shop sells to. Keep identical to the countries in Merchant Center. */
-export const ACTIVE_COUNTRIES = ["SE"];
+/**
+ * Initial launch markets for Reliquora.
+ * Keep identical to the countries configured in Merchant Center when you go live.
+ */
+export const ACTIVE_COUNTRIES = ["DE", "FR", "GB", "ES", "IT", "NL"];
 
 const allCountries: Country[] = [
   eu("AT", "Austria", "de-AT"),
@@ -118,11 +121,11 @@ const allCountries: Country[] = [
 
 export const countries: Country[] = allCountries.filter((c) => ACTIVE_COUNTRIES.includes(c.code));
 
-/** "Sweden" for one country, "12 countries across Europe" for several. */
+/** "Germany" for one country, "6 countries across Europe" for several. */
 export const DESTINATIONS = countries.length === 1 ? countries[0].name : `${countries.length} countries across Europe`;
 
 /** Used when the visitor's country can't be detected or isn't served. */
-export const DEFAULT_COUNTRY = "SE";
+export const DEFAULT_COUNTRY = "DE";
 
 export const COUNTRY_COOKIE = "hv_country";
 
@@ -140,18 +143,19 @@ export interface ShippingZone {
 /**
  * PLACEHOLDER shipping rates — replace with the rates from your carrier contract
  * before going live. They are used consistently on the site, at checkout and in the feed.
+ * High-ticket collectibles typically use insured tracked shipping.
  */
 export const shippingZones: Record<ShippingZoneId, ShippingZone> = {
-  "eu-core": { id: "eu-core", label: "Central & Western Europe", standardFeeEur: 595, freeFromEur: 12000, deliveryDays: [2, 5] },
-  "eu-outer": { id: "eu-outer", label: "Rest of the EU", standardFeeEur: 895, freeFromEur: 15000, deliveryDays: [3, 7] },
-  "non-eu": { id: "non-eu", label: "UK, Switzerland & Norway", standardFeeEur: 1495, freeFromEur: 20000, deliveryDays: [4, 9] },
+  "eu-core": { id: "eu-core", label: "Central & Western Europe", standardFeeEur: 1895, freeFromEur: 75000, deliveryDays: [3, 7] },
+  "eu-outer": { id: "eu-outer", label: "Rest of the EU", standardFeeEur: 2495, freeFromEur: 85000, deliveryDays: [4, 9] },
+  "non-eu": { id: "non-eu", label: "United Kingdom & non-EU", standardFeeEur: 3495, freeFromEur: 100000, deliveryDays: [5, 12] },
 };
 
 /** Business days between order and dispatch (placeholder — set to what your warehouse can meet). */
-export const HANDLING_DAYS: [number, number] = [1, 2];
+export const HANDLING_DAYS: [number, number] = [2, 5];
 
 /** Days of the voluntary return window (the statutory EU withdrawal period is 14 days). */
-export const RETURN_WINDOW_DAYS = 30;
+export const RETURN_WINDOW_DAYS = 14;
 
 const byCode = new Map(countries.map((c) => [c.code, c]));
 

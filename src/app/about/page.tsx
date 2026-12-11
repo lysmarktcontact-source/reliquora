@@ -6,7 +6,7 @@ import { brandImages } from "@/data/images";
 
 export const metadata: Metadata = {
   title: "Our story",
-  description: `${siteConfig.name} makes calm, considered homeware from natural materials. Read about the name, the ideas and how we work.`,
+  description: `${siteConfig.name} is a European boutique for premium anime resin statues, limited collectibles, and graded Pokémon cards — authenticity first.`,
   alternates: { canonical: "/about" },
 };
 
@@ -16,22 +16,31 @@ export default function AboutPage() {
       <section className="container-page grid items-end gap-10 pb-12 pt-12 md:grid-cols-12 md:pt-20">
         <div className="md:col-span-7">
           <p className="eyebrow">Our story</p>
-          <h1 className="mt-5 text-5xl leading-[1.05] md:text-7xl">A soul, a bay, and a slower kind of home.</h1>
+          <h1 className="mt-5 text-5xl leading-[1.05] md:text-7xl">A vault for rare, verified collectibles.</h1>
         </div>
         <p className="leading-relaxed text-stone-600 md:col-span-4 md:col-start-9">
-          <em className="font-display text-lg not-italic">Alma</em> is the soul in Spanish; <em className="font-display text-lg not-italic">vik</em> is a bay in the Scandinavian languages. Together they suggest a calm, sheltered place. We think homes could use more of it.
+          <em className="font-display text-lg not-italic">Reliquora</em> takes its name from the reliquary — a vessel for precious things. We built the brand for collectors who care about authenticity, condition, and careful delivery across Europe.
         </p>
       </section>
       <div className="container-page">
-        <div className="relative aspect-[16/8] overflow-hidden rounded-sm">
-          <Image src={brandImages.studio.src} alt={brandImages.studio.alt} fill priority sizes="100vw" className="object-cover" />
+        <div className="relative aspect-[16/8] overflow-hidden bg-ivory-100">
+          <Image src={brandImages.display.src} alt={brandImages.display.alt} fill priority sizes="100vw" className="object-cover" />
         </div>
       </div>
       <section className="container-page grid gap-12 py-20 md:grid-cols-3">
         {[
-          { t: "Natural materials", d: "Stoneware, linen, wool, brass, glass and plant fibres — materials that age well and feel good to live with." },
-          { t: "Made to be used", d: "Nothing too precious for a Tuesday. We choose pieces that work hard every day and still look calm on the shelf." },
-          { t: "Honest by default", d: "Clear prices in your currency, real delivery times, and an easy way to send things back if they're not right." },
+          {
+            t: "Authenticity first",
+            d: "We never invent grades, certificates, edition sizes, or supplier stock. If a detail cannot be verified, it stays off the listing.",
+          },
+          {
+            t: "High-ticket care",
+            d: "Packaging, insured shipping options, and clear processing times matter as much as the piece itself when prices sit in the €300–€1,000+ range.",
+          },
+          {
+            t: "European focus",
+            d: "Germany, France, the UK, Spain, Italy and the Netherlands first — with EUR and GBP pricing kept consistent from storefront to checkout to product feeds.",
+          },
         ].map((v) => (
           <div key={v.t}>
             <h2 className="text-2xl">{v.t}</h2>
@@ -41,27 +50,29 @@ export default function AboutPage() {
       </section>
       <section className="bg-sand-100">
         <div className="container-page grid items-center gap-12 py-20 md:grid-cols-2">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-sm">
-            <Image src={brandImages.wheel.src} alt={brandImages.wheel.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+          <div className="relative aspect-[4/3] overflow-hidden bg-ivory-100">
+            <Image src={brandImages.statue.src} alt={brandImages.statue.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
           </div>
           <div>
             <h2 className="text-3xl md:text-4xl">How we choose what we sell</h2>
             <p className="mt-5 leading-relaxed text-stone-600">
-              Every piece is chosen for material, construction and longevity first, and for looks second. We would rather offer a small collection we fully stand behind than an endless catalogue.
+              Every published product needs a defensible retail price, clear condition, and supplier paperwork. Demonstration listings are labelled and excluded from Merchant Center by default.
             </p>
-            <Link href="/shop" className="btn btn-primary mt-8">Explore the collection</Link>
+            <Link href="/shop" className="btn btn-primary mt-8">
+              Explore the collection
+            </Link>
           </div>
         </div>
       </section>
       {siteConfig.demoMode && (
-        <section id="preview" className="container-page max-w-3xl scroll-mt-24 pt-20">
+        <section id="preview" className="container-page max-w-3xl scroll-mt-24 py-20">
           <h2 className="text-3xl">About this preview</h2>
           <div className="prose-page mt-5">
             <p>
-              This store is in preview. The products shown are <strong>sample listings</strong> used to design and test the shop; their photography comes from Unsplash and illustrates the type of product planned. Prices, stock and specifications are illustrative.
+              This store is in preview. Products shown are <strong>demonstration listings</strong> for design and integration testing. Studio photography illustrates product categories without using licensed character artwork.
             </p>
             <p>
-              Ordering is disabled until real inventory, company details and payments are configured. You can browse, try the cart and create an account, but no payment can be taken and no order will be shipped.
+              Ordering stays disabled until real inventory, company details and payments are configured. You can browse, try the cart and create an account, but no payment is taken and no order ships.
             </p>
           </div>
         </section>

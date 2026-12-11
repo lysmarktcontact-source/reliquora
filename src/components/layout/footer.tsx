@@ -38,7 +38,7 @@ export function Footer({ showCookieSettings, paymentsEnabled }: { showCookieSett
       <div className="container-page grid gap-12 py-16 md:grid-cols-12">
         <div className="md:col-span-4">
           <Logo />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-600">{siteConfig.tagline}. Designed for slow mornings and long dinners.</p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-600">{siteConfig.description}</p>
           <p className="mt-6 text-sm">
             <a href={`mailto:${siteConfig.contact.email}`} className="link-underline">{siteConfig.contact.email}</a>
           </p>

@@ -33,16 +33,18 @@ function item(p: Product, country: Country): string {
     ["g:image_link", feedImage(main.src)],
     ["g:availability", availability],
     ["g:price", feedPrice(price)],
-    ["g:condition", "new"],
-    ["g:brand", siteConfig.name],
+    ["g:condition", p.condition === "new" || p.condition === "sealed" ? "new" : "used"],
+    ["g:brand", p.brand || siteConfig.name],
     ["g:gtin", p.gtin],
     ["g:mpn", p.mpn],
     // Without a real GTIN/MPN we must declare that no identifier exists — never invent one.
     ["g:identifier_exists", p.gtin || p.mpn ? undefined : "no"],
     ["g:google_product_category", p.googleProductCategory],
-    ["g:product_type", `Home > ${getCategory(p.category)?.name ?? p.category}`],
+    ["g:product_type", `Collectibles > ${getCategory(p.category)?.name ?? p.category}`],
     ["g:material", p.material],
     ["g:color", p.colour],
+    ["g:custom_label_0", p.franchise],
+    ["g:custom_label_1", p.grading?.company && p.grading?.grade ? `${p.grading.company} ${p.grading.grade}` : undefined],
     ["g:item_group_id", undefined],
   ];
   const body = tags

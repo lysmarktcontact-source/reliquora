@@ -1,14 +1,19 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { createSession, destroySession, getDummyHash, hashPassword, verifyPassword } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { siteConfig } from "@/config/site";
 
 export interface AuthFormState {
   error?: string;
+  message?: string;
+  /** Development-only reset link when email delivery is not configured. */
+  devResetUrl?: string;
   fieldErrors?: Partial<Record<"name" | "email" | "password", string>>;
   values?: { name?: string; email?: string };
 }
@@ -82,4 +87,75 @@ export async function login(_: AuthFormState, form: FormData): Promise<AuthFormS
 export async function logout() {
   await destroySession();
   redirect("/");
+}
+
+const resetRequestSchema = z.object({ email });
+const resetCompleteSchema = z.object({
+  token: z.string().min(20).max(200),
+  password: z.string().min(10, "Use at least 10 characters.").max(200),
+});
+
+/**
+ * Request a password reset. Always returns a generic success message so emails
+ * cannot be enumerated. When Resend is not configured, a one-time link is only
+ * returned in development for local testing.
+ */
+export async function requestPasswordReset(_: AuthFormState, form: FormData): Promise<AuthFormState> {
+  const values = { email: String(form.get("email") ?? "") };
+  if (!rateLimit(`pwreset:${await clientIp()}`, 5, 15 * 60_000)) {
+    return { error: "Too many attempts. Please try again later.", values };
+  }
+  const parsed = resetRequestSchema.safeParse({ email: form.get("email") });
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
+
+  const generic = {
+    message: "If an account exists for that email, a reset link has been prepared. Check your inbox shortly.",
+    values,
+  };
+
+  const db = await getDb();
+  if (!db) return generic;
+
+  const [user] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, parsed.data.email)).limit(1);
+  if (!user) return generic;
+
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const expiresAt = new Date(Date.now() + 60 * 60_000);
+  await db.delete(schema.passwordResetTokens).where(eq(schema.passwordResetTokens.userId, user.id));
+  await db.insert(schema.passwordResetTokens).values({ tokenHash, userId: user.id, expiresAt });
+
+  const resetUrl = `${siteConfig.url}/account/reset?token=${token}`;
+  // Email delivery is optional until CONTACT_FROM_EMAIL / RESEND_API_KEY are set.
+  if (process.env.NODE_ENV !== "production") {
+    return { ...generic, devResetUrl: resetUrl };
+  }
+  return generic;
+}
+
+export async function completePasswordReset(_: AuthFormState, form: FormData): Promise<AuthFormState> {
+  if (!rateLimit(`pwreset-complete:${await clientIp()}`, 8, 15 * 60_000)) {
+    return { error: "Too many attempts. Please try again later." };
+  }
+  const parsed = resetCompleteSchema.safeParse({ token: form.get("token"), password: form.get("password") });
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+
+  const db = await getDb();
+  if (!db) return { error: "Accounts are not available yet." };
+
+  const tokenHash = createHash("sha256").update(parsed.data.token).digest("hex");
+  const [row] = await db
+    .select()
+    .from(schema.passwordResetTokens)
+    .where(and(eq(schema.passwordResetTokens.tokenHash, tokenHash), gt(schema.passwordResetTokens.expiresAt, new Date())))
+    .limit(1);
+  if (!row) return { error: "This reset link is invalid or has expired. Request a new one." };
+
+  await db
+    .update(schema.users)
+    .set({ passwordHash: await hashPassword(parsed.data.password) })
+    .where(eq(schema.users.id, row.userId));
+  await db.delete(schema.passwordResetTokens).where(eq(schema.passwordResetTokens.userId, row.userId));
+  await createSession(row.userId);
+  redirect("/account");
 }

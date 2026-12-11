@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Cormorant_Garamond, Outfit } from "next/font/google";
 import { publicIntegrations, hasNonEssentialTracking } from "@/config/integrations";
 import { siteConfig, hasBusinessAddress } from "@/config/site";
 import { CartDrawer } from "@/components/cart/cart-drawer";
@@ -8,6 +8,7 @@ import { CookieBanner } from "@/components/consent/cookie-banner";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { StorefrontOnly } from "@/components/layout/storefront-only";
 import { MarketProvider } from "@/components/market-context";
 import { JsonLd } from "@/components/ui/json-ld";
 import { getCategories } from "@/lib/catalog";
@@ -15,8 +16,13 @@ import { getMarket } from "@/lib/market";
 import { getCheckoutAvailability } from "@/lib/stripe";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"], display: "swap" });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin", "latin-ext"], display: "swap", axes: ["opsz", "SOFT"] });
+const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin", "latin-ext"], display: "swap" });
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -38,7 +44,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbf9f5",
+  themeColor: "#11100f",
   width: "device-width",
   initialScale: 1,
 };
@@ -46,31 +52,37 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const market = await getMarket();
   const nav = [
-    { href: "/shop", label: "Shop all" },
-    ...getCategories().map((c) => ({ href: `/shop/${c.slug}`, label: c.name })),
+    { href: "/shop", label: "Shop" },
+    ...getCategories()
+      .slice(0, 4)
+      .map((c) => ({ href: `/shop/${c.slug}`, label: c.name })),
     { href: "/about", label: "Our story" },
   ];
   const tracking = hasNonEssentialTracking();
   const checkout = getCheckoutAvailability();
 
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable} antialiased`}>
+    <html lang="en" className={`${outfit.variable} ${cormorant.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
-        <a href="#main" className="sr-only z-[100] rounded bg-ink-900 px-4 py-2 text-sand-50 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        <a href="#main" className="sr-only z-[100] bg-ink-900 px-4 py-2 text-sand-50 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           Skip to content
         </a>
         <MarketProvider value={{ country: market.code, countryName: market.name, currency: market.currency, locale: market.locale, tax: market.tax }}>
-          <DemoBanner />
-          <Header nav={nav} />
+          <StorefrontOnly>
+            <DemoBanner />
+            <Header nav={nav} />
+          </StorefrontOnly>
           <main id="main" className="flex-1">{children}</main>
-          <Footer showCookieSettings={tracking} paymentsEnabled={checkout.enabled} />
-          <CartDrawer />
-          {tracking && (
-            <>
-              <CookieBanner analyticsAvailable={Boolean(publicIntegrations.gaMeasurementId)} marketingAvailable={Boolean(publicIntegrations.googleAdsId)} />
-              <Analytics gaId={publicIntegrations.gaMeasurementId} adsId={publicIntegrations.googleAdsId} />
-            </>
-          )}
+          <StorefrontOnly>
+            <Footer showCookieSettings={tracking} paymentsEnabled={checkout.enabled} />
+            <CartDrawer />
+            {tracking && (
+              <>
+                <CookieBanner analyticsAvailable={Boolean(publicIntegrations.gaMeasurementId)} marketingAvailable={Boolean(publicIntegrations.googleAdsId)} />
+                <Analytics gaId={publicIntegrations.gaMeasurementId} adsId={publicIntegrations.googleAdsId} />
+              </>
+            )}
+          </StorefrontOnly>
         </MarketProvider>
         <JsonLd
           data={{
@@ -97,7 +109,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               "@type": "ContactPoint",
               contactType: "customer support",
               email: siteConfig.contact.email,
-              availableLanguage: ["English"],
+              availableLanguage: ["English", "French", "German", "Spanish"],
             },
           }}
         />

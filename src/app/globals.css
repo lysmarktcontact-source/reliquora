@@ -1,29 +1,41 @@
 @import "tailwindcss";
 
 /*
- * Almavik design tokens.
- * Palette: warm sand paper, deep sea-ink, a muted sea-green accent and clay.
+ * Reliquora design tokens.
+ * Palette: charcoal, black, off-white, subtle gold. Premium collector boutique.
  */
 @theme {
-  --color-sand-50: #fbf9f5;
-  --color-sand-100: #f6f2eb;
-  --color-sand-200: #ece5d9;
-  --color-sand-300: #ddd2c1;
-  --color-stone-400: #a99f91;
-  --color-stone-500: #7d7468;
-  --color-stone-600: #5d564d;
-  --color-ink-800: #26302d;
-  --color-ink-900: #1a211f;
-  --color-sea-500: #4f6f68;
-  --color-sea-600: #3e5b55;
-  --color-sea-700: #2f4743;
-  --color-clay-400: #c49a7c;
-  --color-clay-500: #ad7f60;
+  --color-ivory-50: #f7f5f1;
+  --color-ivory-100: #efece6;
+  --color-ivory-200: #e2ddd4;
+  --color-ivory-300: #cfc7bb;
+  --color-stone-400: #9a938a;
+  --color-stone-500: #736c64;
+  --color-stone-600: #564f48;
+  --color-charcoal-700: #2c2a28;
+  --color-charcoal-800: #1c1b1a;
+  --color-charcoal-900: #11100f;
+  --color-gold-400: #c6a45a;
+  --color-gold-500: #b08d3e;
+  --color-gold-600: #8f702f;
   --color-danger: #9b3b2f;
   --color-success: #3f6b4e;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  /* Back-compat aliases used across existing components during the brand pivot. */
+  --color-sand-50: var(--color-ivory-50);
+  --color-sand-100: var(--color-ivory-100);
+  --color-sand-200: var(--color-ivory-200);
+  --color-sand-300: var(--color-ivory-300);
+  --color-ink-800: var(--color-charcoal-700);
+  --color-ink-900: var(--color-charcoal-900);
+  --color-sea-500: var(--color-gold-500);
+  --color-sea-600: var(--color-gold-600);
+  --color-sea-700: var(--color-gold-600);
+  --color-clay-400: var(--color-gold-400);
+  --color-clay-500: var(--color-gold-500);
+
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
 
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -51,24 +63,28 @@
     scroll-behavior: smooth;
   }
   body {
-    background: var(--color-sand-50);
-    color: var(--color-ink-900);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgb(198 164 90 / 0.08), transparent 55%),
+      radial-gradient(900px 500px at 90% 0%, rgb(28 27 26 / 0.04), transparent 50%),
+      var(--color-ivory-50);
+    color: var(--color-charcoal-900);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--color-sand-300);
+    background: rgb(198 164 90 / 0.28);
   }
   :focus-visible {
-    outline: 2px solid var(--color-sea-600);
+    outline: 2px solid var(--color-gold-500);
     outline-offset: 3px;
     border-radius: 2px;
   }
   h1, h2, h3, .font-display {
     font-family: var(--font-serif);
     font-optical-sizing: auto;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    font-weight: 500;
   }
 }
 
@@ -87,10 +103,10 @@
   }
 
   .eyebrow {
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-stone-500);
+    color: var(--color-gold-600);
     font-weight: 500;
   }
 
@@ -103,18 +119,21 @@
     padding: 0 1.75rem;
     font-size: 0.875rem;
     font-weight: 500;
-    letter-spacing: 0.02em;
-    border-radius: 999px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: 0;
     transition: background-color 0.25s var(--ease-calm), color 0.25s var(--ease-calm), border-color 0.25s, transform 0.25s var(--ease-calm);
   }
   .btn:active { transform: scale(0.985); }
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
-  .btn-primary { background: var(--color-ink-900); color: var(--color-sand-50); }
-  .btn-primary:not(:disabled):hover { background: var(--color-sea-700); }
-  .btn-secondary { border: 1px solid var(--color-ink-900); color: var(--color-ink-900); background: transparent; }
-  .btn-secondary:not(:disabled):hover { background: var(--color-ink-900); color: var(--color-sand-50); }
-  .btn-light { background: var(--color-sand-50); color: var(--color-ink-900); }
-  .btn-light:hover { background: var(--color-sand-200); }
+  .btn-primary { background: var(--color-charcoal-900); color: var(--color-ivory-50); }
+  .btn-primary:not(:disabled):hover { background: var(--color-gold-600); color: var(--color-ivory-50); }
+  .btn-secondary { border: 1px solid var(--color-charcoal-900); color: var(--color-charcoal-900); background: transparent; }
+  .btn-secondary:not(:disabled):hover { background: var(--color-charcoal-900); color: var(--color-ivory-50); }
+  .btn-light { background: var(--color-ivory-50); color: var(--color-charcoal-900); }
+  .btn-light:hover { background: var(--color-ivory-200); }
+  .btn-gold { background: var(--color-gold-500); color: var(--color-charcoal-900); }
+  .btn-gold:not(:disabled):hover { background: var(--color-gold-400); }
 
   .link-underline {
     background-image: linear-gradient(currentColor, currentColor);
@@ -128,35 +147,41 @@
   .field {
     width: 100%;
     min-height: 3rem;
-    border: 1px solid var(--color-sand-300);
+    border: 1px solid var(--color-ivory-300);
     background: #fff;
-    border-radius: 0.5rem;
+    border-radius: 0;
     padding: 0.7rem 0.95rem;
     font-size: 0.95rem;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .field:focus { outline: none; border-color: var(--color-sea-600); box-shadow: 0 0 0 3px rgb(62 91 85 / 0.15); }
+  .field:focus { outline: none; border-color: var(--color-gold-500); box-shadow: 0 0 0 3px rgb(176 141 62 / 0.18); }
   .field[aria-invalid="true"] { border-color: var(--color-danger); }
-  .label { display: block; font-size: 0.8rem; font-weight: 500; margin-bottom: 0.4rem; color: var(--color-ink-800); }
+  .label { display: block; font-size: 0.8rem; font-weight: 500; margin-bottom: 0.4rem; color: var(--color-charcoal-700); }
 
-  .prose-page { color: var(--color-ink-800); line-height: 1.75; font-size: 1rem; }
-  .prose-page h2 { font-size: 1.5rem; margin: 2.5rem 0 0.75rem; color: var(--color-ink-900); }
-  .prose-page h3 { font-size: 1.15rem; margin: 1.75rem 0 0.5rem; color: var(--color-ink-900); }
+  .prose-page { color: var(--color-charcoal-700); line-height: 1.75; font-size: 1rem; }
+  .prose-page h2 { font-size: 1.5rem; margin: 2.5rem 0 0.75rem; color: var(--color-charcoal-900); }
+  .prose-page h3 { font-size: 1.15rem; margin: 1.75rem 0 0.5rem; color: var(--color-charcoal-900); }
   .prose-page p, .prose-page ul, .prose-page ol { margin: 0 0 1rem; }
   .prose-page ul { list-style: disc; padding-left: 1.25rem; }
   .prose-page ol { list-style: decimal; padding-left: 1.25rem; }
   .prose-page a { text-decoration: underline; text-underline-offset: 3px; }
   .prose-page table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.92rem; }
-  .prose-page th, .prose-page td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--color-sand-200); }
+  .prose-page th, .prose-page td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--color-ivory-200); }
 
   .skeleton {
-    background: linear-gradient(90deg, var(--color-sand-100), var(--color-sand-200), var(--color-sand-100));
+    background: linear-gradient(90deg, var(--color-ivory-100), var(--color-ivory-200), var(--color-ivory-100));
     background-size: 200% 100%;
     animation: shimmer 1.4s infinite linear;
   }
   @keyframes shimmer {
     from { background-position: 200% 0; }
     to { background-position: -200% 0; }
+  }
+
+  .section-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-gold-400), transparent);
+    opacity: 0.55;
   }
 }
 

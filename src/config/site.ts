@@ -8,14 +8,14 @@
  * Empty fields are hidden or shown as "to be added" — never invented.
  */
 export const siteConfig = {
-  name: "Almavik",
+  name: "Reliquora",
   /** Lowercase wordmark used by the logo. */
-  wordmark: "almavik",
-  tagline: "Quiet objects for coastal living",
+  wordmark: "reliquora",
+  tagline: "Rare collectibles, carefully sourced",
   description:
-    "Almavik makes calm, considered homeware — stoneware, washed linen, candles and glass — designed for slow mornings and long dinners.",
+    "Reliquora is a European boutique for premium anime resin statues, limited collectibles, and professionally graded Pokémon cards — authenticity first, presentation always.",
   /** Primary domain (without protocol). Register it yourself — nothing is purchased by this project. */
-  domain: "almavik.com",
+  domain: "reliquora.com",
   /**
    * Canonical site URL. Override per environment with NEXT_PUBLIC_SITE_URL
    * Falls back to Vercel's production / deployment URL, then https://<domain>.
@@ -23,8 +23,6 @@ export const siteConfig = {
   get url(): string {
     const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
     if (fromEnv) return fromEnv;
-    // On Vercel: the project's production domain (becomes your own domain once it's added in Vercel),
-    // or the unique deployment URL for previews.
     if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
       return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
     }
@@ -32,6 +30,8 @@ export const siteConfig = {
     return `https://${this.domain}`;
   },
   locale: "en",
+  /** Languages the storefront architecture supports (UI strings + content maps). */
+  locales: ["en", "fr", "de", "es"] as const,
 
   /**
    * Preview / demo mode. While true, a slim banner explains that products are demo
@@ -56,7 +56,7 @@ export const siteConfig = {
    */
   business: {
     legalName: "",
-    // Supplied by the owner; keep identical to Merchant Center > Business info.
+    // Address previously supplied by the owner for Merchant Center; update if the legal entity changes.
     streetAddress: "Drottninggatan 20",
     postalCode: "211 49",
     city: "Malmö",
@@ -73,6 +73,7 @@ export const siteConfig = {
 };
 
 export type SiteConfig = typeof siteConfig;
+export type AppLocale = (typeof siteConfig.locales)[number];
 
 export function hasBusinessAddress(): boolean {
   const b = siteConfig.business;

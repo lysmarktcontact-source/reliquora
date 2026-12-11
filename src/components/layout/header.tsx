@@ -44,7 +44,7 @@ export function Header({ nav }: { nav: NavLink[] }) {
 
   return (
     <>
-    <header className={`sticky top-0 z-40 border-b transition-colors duration-300 ${scrolled || menuOpen ? "border-sand-200 bg-sand-50/92 backdrop-blur-md" : "border-transparent bg-sand-50"}`}>
+    <header className={`sticky top-0 z-40 border-b transition-colors duration-300 ${scrolled || menuOpen ? "border-sand-200 bg-ivory-50/95 backdrop-blur-md" : "border-sand-200/40 bg-ivory-50/90 backdrop-blur-sm"}`}>
       <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[4.5rem]">
         <div className="flex items-center gap-1">
           <button type="button" className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand-200/60 lg:hidden" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? "Close menu" : "Open menu"}>

@@ -1,10 +1,24 @@
 import type { ProductImage } from "./types";
 
 /**
- * Remote image helper. All demo photography is licensed under the Unsplash License
- * (free for commercial use, attribution appreciated). Swap `src` for your own product
- * photography at any time — any https URL allowed in next.config.ts, or a /public path.
+ * Local brand / demo imagery helpers.
+ * Generated Reliquora studio assets live under /public/brand and /public/demo.
+ * Remote Unsplash helpers remain available for optional atmospheric shots.
  */
+export function localImage(
+  path: string,
+  alt: string,
+  size: { width: number; height: number } = { width: 1200, height: 1600 },
+): ProductImage {
+  return {
+    src: path,
+    alt,
+    width: size.width,
+    height: size.height,
+    credit: { name: "Reliquora studio", url: "/", source: "Reliquora" },
+  };
+}
+
 export function unsplash(
   photoId: string,
   alt: string,
@@ -18,19 +32,20 @@ export function unsplash(
     height: size.height,
     credit: {
       name: `@${photographer}`,
-      url: `https://unsplash.com/@${photographer}?utm_source=almavik&utm_medium=referral`,
+      url: `https://unsplash.com/@${photographer}?utm_source=reliquora&utm_medium=referral`,
       source: "Unsplash",
     },
   };
 }
 
-const landscape = { width: 2000, height: 1400 };
-const tall = { width: 1600, height: 2000 };
+const portrait = { width: 1200, height: 1600 };
+const landscape = { width: 1920, height: 1080 };
 
 export const brandImages = {
-  hero: unsplash("1572853566597-b83cde546912", "Two white ceramic vases resting on draped natural linen", "wariontaipei", tall),
-  livingRoom: unsplash("1609081144289-eacc3108cd03", "A bright, calm living room with a linen sofa, wooden chairs and a woven rug", "jakobowens1", landscape),
-  coast: unsplash("1674900880131-30c499fc4e5c", "A woven basket on a weathered wooden deck overlooking the sea", "_1antonella", tall),
-  studio: unsplash("1610206349499-c932c3b3aacb", "Shelves of handmade ceramic cups and bowls in a pottery studio", "kimdonkey", landscape),
-  wheel: unsplash("1595351298020-038700609878", "Hands shaping clay on a spinning pottery wheel", "taylorheeryphoto", landscape),
+  hero: localImage("/brand/hero.jpg", "Premium collectibles display with soft gold lighting in a charcoal boutique setting", landscape),
+  display: localImage("/brand/display.jpg", "Glass collector shelves with soft spotlighting in a Reliquora boutique", landscape),
+  statue: localImage("/demo/statue.jpg", "Premium resin statue silhouette on a charcoal pedestal", portrait),
+  graded: localImage("/demo/graded-card.jpg", "Graded trading card sealed in a clear protective slab", portrait),
+  sealed: localImage("/demo/sealed-box.jpg", "Sealed premium collector box with gold foil accents", portrait),
+  diorama: localImage("/demo/diorama.jpg", "Limited-edition diorama base under museum lighting", portrait),
 };

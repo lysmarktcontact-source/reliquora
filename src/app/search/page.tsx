@@ -19,7 +19,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
       <form action="/search" method="get" role="search" className="max-w-2xl">
         <label htmlFor="q" className="eyebrow">Search</label>
         <div className="mt-3 flex gap-2">
-          <input id="q" name="q" type="search" defaultValue={q} placeholder="Linen, stoneware, candle…" maxLength={100} className="field" />
+          <input id="q" name="q" type="search" defaultValue={q} placeholder="Statue, graded card, sealed…" maxLength={100} className="field" />
           <button type="submit" className="btn btn-primary">Search</button>
         </div>
       </form>

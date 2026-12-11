@@ -20,7 +20,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/account/lo
         {isDatabaseConfigured() ? <AuthForm action={login} mode="login" next={nextPath} /> : <p className="text-sm text-stone-600">Customer accounts aren&apos;t available yet.</p>}
       </div>
       <p className="mt-6 text-sm text-stone-600">
-        New here? <Link href={`/account/register${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`} className="underline underline-offset-2">Create an account</Link>
+        New here?{" "}
+        <Link href={`/account/register${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`} className="underline underline-offset-2">
+          Create an account
+        </Link>
+        {" · "}
+        <Link href="/account/forgot" className="underline underline-offset-2">
+          Forgot password?
+        </Link>
       </p>
     </div>
   );

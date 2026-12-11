@@ -74,7 +74,7 @@ export async function destroySession() {
   await db?.delete(schema.sessions).where(eq(schema.sessions.id, sha256(token)));
 }
 
-export type SessionUser = Pick<schema.User, "id" | "email" | "name">;
+export type SessionUser = Pick<schema.User, "id" | "email" | "name" | "role">;
 
 /** Current signed-in user, memoised per request. */
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
@@ -83,7 +83,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const db = await getDb();
   if (!db) return null;
   const rows = await db
-    .select({ id: schema.users.id, email: schema.users.email, name: schema.users.name })
+    .select({ id: schema.users.id, email: schema.users.email, name: schema.users.name, role: schema.users.role })
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.sessions.userId, schema.users.id))
     .where(and(eq(schema.sessions.id, sha256(token)), gt(schema.sessions.expiresAt, new Date())))
