@@ -19,7 +19,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/feeds/google/[file]
   return new Response(xml, {
     headers: {
       "content-type": "application/xml; charset=utf-8",
-      "cache-control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+      // Never CDN-cache feeds: an empty first fetch must not stick for Merchant Center.
+      "cache-control": "private, no-store, max-age=0",
       "x-feed-items": String(count),
     },
   });
