@@ -13,7 +13,9 @@ export const publicIntegrations = {
   /** Google Ads purchase conversion label */
   googleAdsPurchaseLabel: process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL ?? "",
   /** Google Search Console / Merchant Center site verification token */
-  googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "",
+  googleSiteVerification:
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ??
+    "Cyk58LAeAveXBDp1woGI-dPzw2p6MHnHeIxuj0ybUa4",
 };
 
 export function hasNonEssentialTracking(): boolean {
