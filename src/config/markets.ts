@@ -84,7 +84,7 @@ const eu = (
  * Initial launch markets for Reliquora.
  * Keep identical to the countries configured in Merchant Center when you go live.
  */
-export const ACTIVE_COUNTRIES = ["DE", "FR", "GB", "ES", "IT", "NL"];
+export const ACTIVE_COUNTRIES = ["DE", "FR", "GB", "ES", "IT", "NL", "NO"];
 
 const allCountries: Country[] = [
   eu("AT", "Austria", "de-AT"),

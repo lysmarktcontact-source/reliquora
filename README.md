@@ -66,7 +66,7 @@ Admin: `/admin` requires a signed-in user with `role = admin` (server-side). Pro
 3. Set environment variables from `.env.example` (Production + Preview). Set `NEXT_PUBLIC_SITE_URL=https://reliquora.com` for Production once the domain is ready.
 4. Stripe webhook → `https://<domain>/api/webhooks/stripe` with checkout/refund events; set `STRIPE_WEBHOOK_SECRET`.
 5. Register `reliquora.com` yourself, then attach it in Vercel → Domains.
-6. Merchant Center feeds: `/feeds/google/de.xml`, `/fr.xml`, `/gb.xml`, `/es.xml`, `/it.xml`, `/nl.xml`. Keep `FEED_INCLUDE_DEMO=false` for live accounts.
+6. Merchant Center feeds: `/feeds/google/de.xml`, `/fr.xml`, `/gb.xml`, `/es.xml`, `/it.xml`, `/nl.xml`, `/no.xml`. Keep `FEED_INCLUDE_DEMO=false` for live accounts.
 
 ---
 
@@ -83,8 +83,8 @@ src/
 ```
 
 ### Currency & countries
-- Active markets: **DE, FR, GB, ES, IT, NL**
-- EUR for Eurozone, GBP for the UK
+- Active markets: **DE, FR, GB, ES, IT, NL, NO**
+- EUR for Eurozone, GBP for the UK, NOK for Norway
 - Fixed ECB reference price book so storefront, cart, Stripe and Merchant feeds always match
 
 ### What still needs your credentials

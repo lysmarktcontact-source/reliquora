@@ -39,7 +39,7 @@ export default function AboutPage() {
           },
           {
             t: "European focus",
-            d: "Germany, France, the UK, Spain, Italy and the Netherlands first — with EUR and GBP pricing kept consistent from storefront to checkout to product feeds.",
+            d: "Germany, France, the UK, Spain, Italy, the Netherlands and Norway — with EUR, GBP and NOK pricing kept consistent from storefront to checkout to product feeds.",
           },
         ].map((v) => (
           <div key={v.t}>
