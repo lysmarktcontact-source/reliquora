@@ -66,7 +66,7 @@ Admin: `/admin` requires a signed-in user with `role = admin` (server-side). Pro
 3. Set environment variables from `.env.example` (Production + Preview). Set `NEXT_PUBLIC_SITE_URL=https://reliquora.com` for Production once the domain is ready.
 4. Stripe webhook → `https://<domain>/api/webhooks/stripe` with checkout/refund events; set `STRIPE_WEBHOOK_SECRET`.
 5. Register `reliquora.com` yourself, then attach it in Vercel → Domains.
-6. Merchant Center feeds: `/feeds/google/de.xml`, `/fr.xml`, `/gb.xml`, `/es.xml`, `/it.xml`, `/nl.xml`, `/no.xml`. Keep `FEED_INCLUDE_DEMO=false` for live accounts.
+6. Merchant Center feeds: `/feeds/google/de.xml`, `/fr.xml`, `/gb.xml`, `/es.xml`, `/it.xml`, `/nl.xml`, `/no.xml`. Demo catalogue is included until you set `FEED_INCLUDE_DEMO=false` with real stock.
 
 ---
 

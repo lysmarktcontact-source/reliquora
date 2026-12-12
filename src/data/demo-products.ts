@@ -3,7 +3,7 @@
  *
  * Every product here has `isDemo: true`. They are shown with a clear
  * "Demonstration listing" label and are excluded from the Google Merchant Center
- * feed unless FEED_INCLUDE_DEMO=true.
+ * feed unless FEED_INCLUDE_DEMO=false.
  *
  * These are NOT real inventory. Names describe product *types* for UI development.
  * They do not claim licensed stock, real grading certificates, edition numbers,
