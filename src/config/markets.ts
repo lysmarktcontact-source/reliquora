@@ -148,11 +148,14 @@ export interface ShippingZone {
 export const shippingZones: Record<ShippingZoneId, ShippingZone> = {
   "eu-core": { id: "eu-core", label: "Central & Western Europe", standardFeeEur: 1895, freeFromEur: 75000, deliveryDays: [3, 7] },
   "eu-outer": { id: "eu-outer", label: "Rest of the EU", standardFeeEur: 2495, freeFromEur: 85000, deliveryDays: [4, 9] },
-  "non-eu": { id: "non-eu", label: "United Kingdom & non-EU", standardFeeEur: 3495, freeFromEur: 100000, deliveryDays: [5, 12] },
+  "non-eu": { id: "non-eu", label: "United Kingdom & non-EU", standardFeeEur: 3495, freeFromEur: 100000, deliveryDays: [1, 3] },
 };
 
-/** Business days between order and dispatch (placeholder — set to what your warehouse can meet). */
-export const HANDLING_DAYS: [number, number] = [2, 5];
+/** Business days between order and dispatch — keep aligned with Merchant Center handling time. */
+export const HANDLING_DAYS: [number, number] = [1, 2];
+
+/** Order cut-off for same-day handling clock (Oslo / Merchant Center). */
+export const ORDER_CUTOFF = { hour: 14, timeZone: "Europe/Oslo" } as const;
 
 /** Days of the voluntary return window (the statutory EU withdrawal period is 14 days). */
 export const RETURN_WINDOW_DAYS = 14;

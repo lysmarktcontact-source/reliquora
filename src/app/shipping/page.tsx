@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { countries, DESTINATIONS, HANDLING_DAYS, shippingZones } from "@/config/markets";
+import { countries, DESTINATIONS, HANDLING_DAYS, ORDER_CUTOFF, shippingZones } from "@/config/markets";
 import { PolicyPage } from "@/components/content/policy-page";
 import { getMarket } from "@/lib/market";
 import { convertFromEur, formatMoney } from "@/lib/pricing";
@@ -35,7 +35,10 @@ export default async function ShippingPage() {
           ))}
         </tbody>
       </table>
-      <p>Orders are dispatched within {HANDLING_DAYS[0]}–{HANDLING_DAYS[1]} business days. You&apos;ll receive a tracking link by email as soon as your parcel is on its way.</p>
+      <p>
+        Orders placed before {ORDER_CUTOFF.hour}:00 (Europe/Oslo) on a business day start the handling clock the same day.
+        We dispatch within {HANDLING_DAYS[0]}–{HANDLING_DAYS[1]} business days (Monday–Friday). You&apos;ll receive a tracking link by email as soon as your parcel is on its way.
+      </p>
 
       <h2>Countries we ship to</h2>
       {zones.map((z) => (
